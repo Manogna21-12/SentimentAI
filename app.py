@@ -19,22 +19,9 @@ st.set_page_config(page_title="Sentiment Studio Pro", layout="wide")
 # ================= MODEL =================
 @st.cache_resource
 def load_model():
-    # Use a high-quality pre-trained model as the default for cloud deployment
-    # This ensures the app works even if local model files aren't pushed via LFS
     MODEL_PATH = "sentiment_model"
-    FALLBACK_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
-    
-    try:
-        # Try loading local model first
-        model = AutoModelForSequenceClassification.from_pretrained(MODEL_PATH)
-        tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-        st.info("Using locally trained model.")
-    except Exception:
-        # Fallback to Hugging Face Hub (Perfect for Streamlit Cloud deployment)
-        model = AutoModelForSequenceClassification.from_pretrained(FALLBACK_MODEL)
-        tokenizer = AutoTokenizer.from_pretrained(FALLBACK_MODEL)
-        st.info("Cloud Deployment: Loading pre-trained RoBERTa model from Hugging Face.")
-    
+    model = AutoModelForSequenceClassification.from_pretrained(MODEL_PATH)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
     model.eval()
     return model, tokenizer
 
