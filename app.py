@@ -19,14 +19,33 @@ st.set_page_config(page_title="Sentiment Studio Pro", layout="wide")
 # ================= MODEL =================
 @st.cache_resource
 def load_model():
-    model = AutoModelForSequenceClassification.from_pretrained("sentiment_model")
-    tokenizer = AutoTokenizer.from_pretrained("sentiment_model")
+    # Use a high-quality pre-trained model as the default for cloud deployment
+    # This ensures the app works even if local model files aren't pushed via LFS
+    MODEL_PATH = "sentiment_model"
+    FALLBACK_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
+    
+    try:
+        # Try loading local model first
+        model = AutoModelForSequenceClassification.from_pretrained(MODEL_PATH)
+        tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
+        st.info("Using locally trained model.")
+    except Exception:
+        # Fallback to Hugging Face Hub (Perfect for Streamlit Cloud deployment)
+        model = AutoModelForSequenceClassification.from_pretrained(FALLBACK_MODEL)
+        tokenizer = AutoTokenizer.from_pretrained(FALLBACK_MODEL)
+        st.info("Cloud Deployment: Loading pre-trained RoBERTa model from Hugging Face.")
+    
     model.eval()
     return model, tokenizer
 
 model, tokenizer = load_model()
 num_labels = model.config.num_labels
-labels = ['Negative', 'Neutral', 'Positive'] if num_labels == 3 else ['Negative', 'Positive']
+
+# Adapt labels to actual model output
+if hasattr(model.config, 'id2label'):
+    labels = [model.config.id2label[i] for i in range(num_labels)]
+else:
+    labels = ['Negative', 'Neutral', 'Positive'] if num_labels == 3 else ['Negative', 'Positive']
 
 def extract_probs(probs):
     if num_labels == 3:
