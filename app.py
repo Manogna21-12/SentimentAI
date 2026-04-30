@@ -94,14 +94,18 @@ def load_data(filename):
     return []
 
 def save_data(filename, data):
-    with open(filename, 'w', encoding='utf-8') as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    if IS_LOCAL:
+        with open(filename, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+
+# Check if running locally (if model folder exists)
+IS_LOCAL = os.path.exists("sentiment_model")
 
 # ================= SESSION STATE =================
 if "history" not in st.session_state:
-    st.session_state.history = load_data("history.json")
+    st.session_state.history = load_data("history.json") if IS_LOCAL else []
 if "batch_results" not in st.session_state:
-    st.session_state.batch_results = load_data("batch_results.json")
+    st.session_state.batch_results = load_data("batch_results.json") if IS_LOCAL else []
 
 # ================= SIDEBAR =================
 with st.sidebar:
