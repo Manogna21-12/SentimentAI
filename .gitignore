@@ -1,3 +1,6 @@
 __pycache__/
 results/
 sentiment_model/
+history.json
+batch_results.json
+*.pdf

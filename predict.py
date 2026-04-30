@@ -1,8 +1,8 @@
 import torch
-from transformers import DistilBertTokenizerFast, DistilBertForSequenceClassification
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
-model = DistilBertForSequenceClassification.from_pretrained("sentiment_model")
-tokenizer = DistilBertTokenizerFast.from_pretrained("sentiment_model")
+model = AutoModelForSequenceClassification.from_pretrained("sentiment_model")
+tokenizer = AutoTokenizer.from_pretrained("sentiment_model")
 model.eval()
 num_labels = model.config.num_labels
 
@@ -25,7 +25,7 @@ def predict_sentiment(text):
     if any(keyword in text_lower for keyword in neutral_keywords):
         return "Neutral", 1.0
 
-    # 🔥 Rule-based boost for short inputs
+    # Rule-based boost for short inputs
     strong_positive = ["good", "great", "excellent", "awesome", "amazing", "perfect", "love"]
     strong_negative = ["bad", "worst", "terrible", "awful", "poor", "hate"]
 

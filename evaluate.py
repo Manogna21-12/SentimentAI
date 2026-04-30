@@ -3,7 +3,7 @@ import numpy as np
 from sklearn.metrics import classification_report, confusion_matrix
 import seaborn as sns
 import matplotlib.pyplot as plt
-from transformers import DistilBertTokenizerFast, DistilBertForSequenceClassification
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from datasets import Dataset
 from data_loader import load_data
 from preprocessing import preprocess_dataframe
@@ -11,8 +11,8 @@ from preprocessing import preprocess_dataframe
 
 if __name__ == "__main__":
     # Load model
-    model = DistilBertForSequenceClassification.from_pretrained("sentiment_model")
-    tokenizer = DistilBertTokenizerFast.from_pretrained("sentiment_model")
+    model = AutoModelForSequenceClassification.from_pretrained("sentiment_model")
+    tokenizer = AutoTokenizer.from_pretrained("sentiment_model")
     model.eval()
 
     df = load_data()
