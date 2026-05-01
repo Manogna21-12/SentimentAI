@@ -243,7 +243,8 @@ def _add_results_table(pdf, df):
             pdf.set_fill_color(254, 249, 195)
 
         pdf.set_font('Helvetica', '', 7)
-        text_preview = str(row.get('text', ''))[:80]
+        raw_text = str(row.get('text', ''))[:80].replace('\n', ' ').replace('\r', '')
+        text_preview = raw_text.encode('latin-1', 'replace').decode('latin-1')
         conf = row.get('confidence', 0)
 
         pdf.cell(cols[0][1], 6, f'  {text_preview}', border=1, fill=True)
